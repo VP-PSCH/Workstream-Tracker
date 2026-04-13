@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Partnerships — Workstream Tracker</title>
+<style>
+  :root {
+    --canva-purple: #7B2FBE;
+    --canva-dark: #0D1216;
+    --canva-teal: #00C4CC;
+    --canva-coral: #FF6B6B;
+    --canva-blue: #4F46E5;
+    --bg: #F4F2F7;
+    --card: #FFFFFF;
+    --border: #E2DFE8;
+    --text: #1E1E2F;
+    --text-muted: #6B6B80;
+    --green: #16A34A;
+    --yellow: #EAB308;
+    --orange: #F97316;
+    --red: #EF4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: #FFFFFF;
+    color: var(--text);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 { font-size: 17px; font-weight: 700; color: var(--canva-purple); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    padding: 20px 32px;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px 20px;
+    flex: 1;
+    min-width: 150px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .stat-card .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+  .stat-card .value.green { color: var(--green); }
+  .stat-card .value.yellow { color: var(--yellow); }
+  .stat-card .value.red { color: var(--red); }
+  .stat-card .value.purple { color: var(--canva-purple); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 12px;
+    padding: 0 32px 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .controls select, .controls input {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+  }
+  .controls select:focus, .controls input:focus {
+    border-color: var(--canva-purple);
+    box-shadow: 0 0 0 2px rgba(123,47,190,0.15);
+  }
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--canva-purple); color: white; }
+  .btn-primary:hover { background: #6A24A8; }
+  .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #DC2626; }
+  .btn-toggle { background: var(--card); color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-toggle.active { background: var(--canva-purple); color: white; border-color: var(--canva-purple); }
+  .spacer { flex: 1; }
+  .view-toggle { display: flex; gap: 0; }
+  .view-toggle .btn { border-radius: 0; margin-left: -1px; }
+  .view-toggle .btn:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .view-toggle .btn:last-child { border-radius: 0 8px 8px 0; }
+
+  /* Section headers */
+  .section-header { padding: 0 32px; margin-bottom: 8px; }
+  .section-header:not(:first-of-type) { margin-top: 24px; }
+  .section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .section-tag.external { background: #DBEAFE; color: #2563EB; }
+  .section-tag.internal { background: #EDE9FE; color: #6D28D9; }
+  .section-count { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+
+  /* Table */
+  .table-wrap { padding: 0 32px 32px; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  thead th {
+    background: #FAF9FC;
+    padding: 12px 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  thead th:hover { color: var(--canva-purple); }
+  thead th .sort-arrow { margin-left: 4px; font-size: 10px; opacity: 0.5; }
+  tbody tr { transition: background 0.1s; }
+  tbody tr:hover { background: #FAF9FC; }
+  tbody td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr td:first-child { position: relative; }
+  tbody tr.priority-critical td:first-child { box-shadow: inset 4px 0 0 0 #EF4444; }
+  tbody tr.priority-high td:first-child { box-shadow: inset 4px 0 0 0 #F97316; }
+  tbody tr.priority-medium td:first-child { box-shadow: inset 4px 0 0 0 #EAB308; }
+  tbody tr.priority-low td:first-child { box-shadow: inset 4px 0 0 0 #9CA3AF; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-type { background: #EDE9FE; color: #6D28D9; }
+  .badge-type.ingestion { background: #DBEAFE; color: #2563EB; }
+  .badge-type.contract { background: #FEF3C7; color: #B45309; }
+  .badge-type.onboarding { background: #D1FAE5; color: #047857; }
+  .badge-type.blocker { background: #FEE2E2; color: #DC2626; }
+
+  .badge-status { font-weight: 600; }
+  .badge-status.on-track { background: #D1FAE5; color: #047857; }
+  .badge-status.in-progress { background: #DBEAFE; color: #2563EB; }
+  .badge-status.at-risk { background: #FEF3C7; color: #B45309; }
+  .badge-status.blocked { background: #FEE2E2; color: #DC2626; }
+  .badge-status.internal-blocked { background: #FEE2E2; color: #DC2626; }
+  .badge-status.not-started { background: #F3F4F6; color: #6B7280; }
+  .badge-status.complete { background: #D1FAE5; color: #047857; }
+
+  .badge-priority { font-weight: 700; }
+  .badge-priority.critical { background: #FEE2E2; color: #DC2626; }
+  .badge-priority.high { background: #FFEDD5; color: #EA580C; }
+  .badge-priority.medium { background: #FEF3C7; color: #B45309; }
+  .badge-priority.low { background: #F3F4F6; color: #6B7280; }
+
+  /* Progress bar */
+  .progress-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: #E5E7EB;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.blue { background: var(--canva-blue); }
+  .progress-fill.yellow { background: var(--yellow); }
+  .progress-fill.red { background: var(--red); }
+  .progress-fill.gray { background: #9CA3AF; }
+  .progress-pct { font-size: 12px; font-weight: 600; color: var(--text-muted); min-width: 32px; }
+
+  /* Countdown badge */
+  .countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .countdown.overdue { background: #FEE2E2; color: #DC2626; }
+  .countdown.urgent { background: #FFEDD5; color: #EA580C; }
+  .countdown.soon { background: #FEF3C7; color: #B45309; }
+  .countdown.ok { background: #D1FAE5; color: #047857; }
+  .deadline-date { font-size: 13px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+  .owner-avatar { display: inline-flex; align-items: center; gap: 6px; }
+  .avatar-circle {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal h2 { font-size: 18px; margin-bottom: 20px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--canva-purple);
+    box-shadow: 0 0 0 2px rgba(123,47,190,0.15);
+  }
+  .form-row { display: flex; gap: 12px; }
+  .form-row .form-group { flex: 1; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* Row actions */
+  .row-actions { display: flex; gap: 6px; }
+  .row-actions button {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .row-actions button:hover { background: var(--bg); }
+  .row-actions button.delete:hover { background: #FEE2E2; border-color: var(--red); color: var(--red); }
+
+  /* ===== KANBAN ===== */
+  #view-table, #view-kanban, #view-gantt { display: none; }
+  #view-table.active { display: block; }
+  #view-kanban.active { display: flex; }
+  #view-gantt.active { display: block; }
+
+  #view-kanban {
+    padding: 0 32px 32px;
+    gap: 16px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .kanban-col {
+    min-width: 260px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kanban-col-header {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    background: var(--card);
+    border-radius: 10px 10px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kanban-col-header .col-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .kanban-col-header .col-count {
+    margin-left: auto;
+    background: var(--bg);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+  }
+  .kanban-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 60px;
+  }
+  .kanban-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: box-shadow 0.15s;
+    cursor: default;
+  }
+  .kanban-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .kanban-card-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
+  .kanban-card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .kanban-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .kanban-card-footer .owner-avatar { font-size: 12px; }
+  .kanban-card-footer .avatar-circle { width: 22px; height: 22px; font-size: 10px; }
+  .kanban-progress { margin-top: 6px; }
+
+  /* Dependency warning */
+  .dep-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #DC2626;
+    background: #FEF2F2;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+  .dep-link {
+    display: inline-block;
+    font-size: 10px;
+    color: var(--canva-purple);
+    background: #EDE9FE;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-top: 2px;
+  }
+
+  /* Gantt view */
+  .gantt-wrap { padding: 0 32px 32px; overflow-x: auto; }
+  .gantt-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    overflow: hidden;
+    min-width: 700px;
+  }
+  .gantt-header {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    background: #FAF9FC;
+  }
+  .gantt-label-col {
+    width: 260px;
+    min-width: 260px;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border);
+  }
+  .gantt-timeline-header {
+    flex: 1;
+    display: flex;
+  }
+  .gantt-week-header {
+    flex: 1;
+    text-align: center;
+    padding: 10px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-right: 1px solid #F3F4F6;
+  }
+  .gantt-week-header:last-child { border-right: none; }
+  .gantt-week-header .week-dates { font-weight: 400; font-size: 10px; display: block; margin-top: 2px; }
+  .gantt-row {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .gantt-row:last-child { border-bottom: none; }
+  .gantt-row:hover { background: #FAF9FC; }
+  .gantt-row-label {
+    width: 260px;
+    min-width: 260px;
+    padding: 12px 16px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .gantt-row-label .gantt-name { font-size: 13px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gantt-row-label .gantt-meta { display: flex; gap: 4px; flex-wrap: wrap; }
+  .gantt-timeline-cells {
+    flex: 1;
+    display: flex;
+    position: relative;
+  }
+  .gantt-week-cell {
+    flex: 1;
+    padding: 10px 4px;
+    border-right: 1px solid #F3F4F6;
+    position: relative;
+    min-height: 48px;
+  }
+  .gantt-week-cell:last-child { border-right: none; }
+  .gantt-bar {
+    height: 24px;
+    border-radius: 6px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+    padding: 0 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    min-width: 12px;
+    z-index: 2;
+  }
+  .gantt-bar.status-on-track { background: #16A34A; }
+  .gantt-bar.status-in-progress { background: #2563EB; }
+  .gantt-bar.status-at-risk { background: #EAB308; }
+  .gantt-bar.status-blocked { background: #EF4444; }
+  .gantt-bar.status-not-started { background: #9CA3AF; }
+  .gantt-bar.status-complete { background: #047857; }
+  .gantt-today-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--canva-purple);
+    z-index: 3;
+    opacity: 0.7;
+  }
+  .gantt-today-label {
+    position: absolute;
+    top: -16px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--canva-purple);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Auto-status suggestion banner */
+  .status-suggestion {
+    margin: 0 32px 12px;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .status-suggestion .suggestion-icon { font-size: 16px; }
+  .status-suggestion .suggestion-text { flex: 1; }
+  .status-suggestion .suggestion-actions { display: flex; gap: 6px; }
+
+  /* Email update modal */
+  .email-preview {
+    background: #FAF9FC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+  .email-preview p { margin: 0 0 12px; }
+  .email-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  .email-table td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .email-table td:first-child {
+    font-weight: 600;
+    color: var(--text-muted);
+    width: 120px;
+    background: #FAF9FC;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+  }
+  .email-status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .email-subject {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .email-subject strong { color: var(--text); }
+  .email-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #15803D; }
+  .copied-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--canva-purple);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.25s;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .copied-toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Notes expand row */
+  .notes-toggle {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    color: var(--canva-purple);
+  }
+  .notes-toggle:hover { background: #EDE9FE; }
+  .notes-row td { padding: 0 16px 14px; border-bottom: 1px solid var(--border); }
+  .notes-container {
+    display: flex;
+    gap: 16px;
+    padding-top: 4px;
+  }
+  .note-box {
+    flex: 1;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .note-box.external-note {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+  }
+  .note-box.internal-note {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+  }
+  .note-box-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .note-box.external-note .note-box-label { color: #2563EB; }
+  .note-box.internal-note .note-box-label { color: #DC2626; }
+  .note-box-text { color: var(--text); }
+  .note-box-empty { color: var(--text-muted); font-style: italic; }
+
+  /* Form textarea */
+  .form-group textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+    min-height: 60px;
+  }
+  .form-group textarea:focus {
+    border-color: var(--canva-purple);
+    box-shadow: 0 0 0 2px rgba(123,47,190,0.15);
+  }
+  .form-label-hint {
+    font-weight: 400;
+    font-size: 10px;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: 4px;
+  }
+  .form-label-hint.safe { color: #2563EB; }
+  .form-label-hint.private { color: #DC2626; }
+
+  /* Internal report modal */
+  .report-preview {
+    background: #FAF9FC;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    max-height: 480px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+  .report-preview h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 18px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-preview h3:first-child { margin-top: 0; }
+  .report-preview ul {
+    padding-left: 18px;
+    margin: 4px 0 8px;
+  }
+  .report-preview li {
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .report-preview .report-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-summary-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 10px 0;
+    font-size: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .report-summary-table td {
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-summary-table tr:last-child td { border-bottom: none; }
+  .report-summary-table td:first-child {
+    font-weight: 600;
+    width: 120px;
+    background: #FAF9FC;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-right: 1px solid var(--border);
+  }
+  .report-summary-table td:last-child {
+    text-align: center;
+    font-size: 15px;
+  }
+  .report-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .report-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .report-tag.critical { background: #FEE2E2; color: #DC2626; }
+  .report-tag.high { background: #FFEDD5; color: #EA580C; }
+
+  /* To-do list */
+  .todo-bar {
+    margin: 0 32px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    overflow: hidden;
+  }
+  .todo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .todo-header:hover { background: #FAF9FC; }
+  .todo-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .todo-progress-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .todo-progress-mini .progress-bar { width: 80px; }
+  .todo-chevron {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .todo-chevron.open { transform: rotate(180deg); }
+  .todo-body { display: none; padding: 0 18px 14px; }
+  .todo-body.open { display: block; }
+  .todo-toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .todo-toolbar input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .todo-toolbar input[type="text"]:focus {
+    border-color: var(--canva-purple);
+    box-shadow: 0 0 0 2px rgba(123,47,190,0.15);
+  }
+  .todo-toolbar input[type="date"] {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+    width: 130px;
+  }
+  .todo-toolbar select {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    background: white;
+    outline: none;
+  }
+  .todo-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    padding: 10px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .todo-section-label .section-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .todo-list { list-style: none; }
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #F3F4F6;
+    font-size: 13px;
+    transition: opacity 0.3s, background 0.2s;
+  }
+  .todo-item:last-child { border-bottom: none; }
+  .todo-item.overdue-item { background: #FFF5F5; border-radius: 6px; padding: 8px 6px; margin: 0 -6px; }
+  .todo-item.completing {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+  .todo-item input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--canva-purple);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .todo-content { flex: 1; line-height: 1.4; }
+  .todo-content .todo-main-text { display: block; }
+  .todo-content .todo-main-text.done { text-decoration: line-through; color: var(--text-muted); }
+  .todo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 3px;
+    align-items: center;
+  }
+  .todo-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .todo-tag.prio-high { background: #FEE2E2; color: #DC2626; }
+  .todo-tag.prio-medium { background: #FEF3C7; color: #B45309; }
+  .todo-tag.prio-low { background: #F3F4F6; color: #6B7280; }
+  .todo-tag.workstream-tag { background: #EDE9FE; color: #6D28D9; font-size: 10px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .todo-tag.due-tag { font-size: 10px; }
+  .todo-tag.due-overdue { background: #FEE2E2; color: #DC2626; }
+  .todo-tag.due-urgent { background: #FFEDD5; color: #EA580C; }
+  .todo-tag.due-soon { background: #FEF3C7; color: #B45309; }
+  .todo-tag.due-ok { background: #D1FAE5; color: #047857; }
+  .todo-item .todo-delete {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    margin-top: 2px;
+  }
+  .todo-item:hover .todo-delete { opacity: 1; }
+  .todo-item .todo-delete:hover { color: var(--red); }
+  .todo-empty { text-align: center; color: var(--text-muted); font-size: 12px; padding: 12px 0; }
+  .todo-footer {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #F3F4F6;
+    margin-top: 6px;
+  }
+
+  /* Notifications */
+  .notif-wrap { position: relative; }
+  .notif-btn {
+    position: relative;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .notif-btn:hover { background: var(--bg); color: var(--canva-purple); border-color: var(--canva-purple); }
+  .notif-badge {
+    position: absolute;
+    top: -2px; right: -2px;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+  .notif-badge.hidden { display: none; }
+  .notif-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    width: 320px;
+    max-height: 360px;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .notif-dropdown.open { display: block; }
+  .notif-header {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .notif-list { padding: 6px 0; }
+  .notif-item {
+    padding: 10px 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-bottom: 1px solid #F3F4F6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-item .notif-icon {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .notif-item .notif-icon.overdue { background: #FEE2E2; color: #DC2626; }
+  .notif-item .notif-icon.warning { background: #FEF3C7; color: #B45309; }
+  .notif-item .notif-icon.info { background: #DBEAFE; color: #2563EB; }
+  .notif-item .notif-text { flex: 1; color: var(--text); }
+  .notif-item .notif-text strong { font-weight: 600; }
+  .notif-item .notif-time { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .notif-empty { padding: 20px; text-align: center; color: var(--text-muted); font-size: 12px; }
+
+  /* Custom tooltips */
+  thead th { position: relative; }
+  thead th .th-tooltip {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--canva-dark);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    pointer-events: none;
+  }
+  thead th .th-tooltip::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 5px solid var(--canva-dark);
+  }
+  thead th:hover .th-tooltip { display: block; }
+  thead th .th-tooltip .tip-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 10px;
+  }
+  thead th .th-tooltip .tip-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .header { padding: 16px; }
+    .stats-bar, .controls, .table-wrap { padding-left: 16px; padding-right: 16px; }
+    .stat-card { min-width: 120px; padding: 12px; }
+    #view-kanban { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header" style="justify-content:space-between;">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <img src="Canva-logo.jpeg" alt="Canva" style="height:38px;border-radius:6px;">
+    <h1>Content Partnerships — Workstream Tracker</h1>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div id="greeting" style="font-size:14px;color:var(--text-muted);"></div>
+    <div class="notif-wrap" id="notif-wrap">
+      <button class="notif-btn" onclick="toggleNotifications()" id="notif-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge" id="notif-badge">0</span>
+      </button>
+      <div class="notif-dropdown" id="notif-dropdown">
+        <div class="notif-header">Notifications</div>
+        <div class="notif-list" id="notif-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card"><div class="label">Total Workstreams</div><div class="value purple" id="stat-total">8</div></div>
+  <div class="stat-card"><div class="label">On Track</div><div class="value green" id="stat-ontrack">0</div></div>
+  <div class="stat-card"><div class="label">At Risk</div><div class="value yellow" id="stat-atrisk">0</div></div>
+  <div class="stat-card"><div class="label">Blocked</div><div class="value red" id="stat-blocked">0</div></div>
+</div>
+
+<!-- To-Do List -->
+<div class="todo-bar">
+  <div class="todo-header" onclick="toggleTodo()">
+    <span class="todo-header-left">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B2FBE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> To-Do List
+    </span>
+    <span class="todo-progress-mini">
+      <span id="todo-count-text">0 / 0</span>
+      <div class="progress-bar" style="height:5px;"><div class="progress-fill green" id="todo-progress-fill" style="width:0%"></div></div>
+      <span class="todo-chevron open" id="todo-chevron">&#9660;</span>
+    </span>
+  </div>
+  <div class="todo-body open" id="todo-body">
+    <div class="todo-toolbar">
+      <input type="text" id="todo-input" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTodo()">
+      <select id="todo-priority">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <input type="date" id="todo-due">
+      <select id="todo-workstream-select">
+        <option value="">No workstream</option>
+      </select>
+      <button class="btn btn-primary" onclick="addTodo()" style="padding:7px 14px;">Add</button>
+    </div>
+    <div id="todo-sections"></div>
+    <div class="todo-footer">
+      <button class="btn btn-outline" onclick="autoGenerateTodos()" style="font-size:12px;padding:5px 12px;">Auto-generate from Next Steps</button>
+      <div class="spacer"></div>
+      <button class="btn btn-outline" onclick="clearCompleted()" style="font-size:12px;padding:5px 12px;">Clear completed</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" onclick="openModal()">+ Add Workstream</button>
+  <input type="text" id="search" placeholder="Search workstreams..." oninput="render()">
+  <select id="filter-type" onchange="render()">
+    <option value="">All Types</option>
+    <option value="Content Ingestion">Content Ingestion</option>
+    <option value="Font Ingestion">Font Ingestion</option>
+    <option value="Contract Renewal">Contract Renewal</option>
+    <option value="Partner Onboarding">Partner Onboarding</option>
+    <option value="Internal Blocker">Internal Blocker</option>
+  </select>
+  <select id="filter-status" onchange="render()">
+    <option value="">All Statuses</option>
+    <option value="On Track">On Track</option>
+    <option value="In Progress">In Progress</option>
+    <option value="At Risk">At Risk</option>
+    <option value="Blocked">Blocked</option>
+    <option value="Internal Blocked">Internal Blocked</option>
+    <option value="Not Started">Not Started</option>
+    <option value="Complete">Complete</option>
+  </select>
+  <select id="filter-priority" onchange="render()">
+    <option value="">All Priorities</option>
+    <option value="Critical">Critical</option>
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+  </select>
+  <div class="spacer"></div>
+  <button class="btn btn-outline" onclick="generateInternalReport()" title="Internal Report" style="display:inline-flex;align-items:center;gap:5px;">
+    Internal Report
+  </button>
+  <div class="view-toggle">
+    <button class="btn btn-toggle active" id="btn-table" onclick="setView('table')">Table</button>
+    <button class="btn btn-toggle" id="btn-kanban" onclick="setView('kanban')">Board</button>
+    <button class="btn btn-toggle" id="btn-gantt" onclick="setView('gantt')">Timeline</button>
+  </div>
+</div>
+
+<!-- ===== TABLE VIEW ===== -->
+<div id="view-table" class="active">
+  <!-- External -->
+  <div class="section-header" id="section-external">
+    <span class="section-title">
+      <span class="section-tag external">External</span>
+      Partner-Facing Workstreams
+      <span class="section-count" id="count-external"></span>
+    </span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('workstream')">Workstream <span class="sort-arrow">&#9650;</span><span class="th-tooltip">Partner or project name</span></th>
+          <th onclick="sortBy('type')">Type <span class="sort-arrow">&#9650;</span><span class="th-tooltip"><span class="tip-item"><span class="tip-dot" style="background:#2563EB"></span>Content Ingestion</span><span class="tip-item"><span class="tip-dot" style="background:#6D28D9"></span>Font Ingestion</span><span class="tip-item"><span class="tip-dot" style="background:#B45309"></span>Contract Renewal</span><span class="tip-item"><span class="tip-dot" style="background:#047857"></span>Partner Onboarding</span><span class="tip-item"><span class="tip-dot" style="background:#DC2626"></span>Internal Blocker</span></span></th>
+          <th onclick="sortBy('priority')">Priority <span class="sort-arrow">&#9650;</span><span class="th-tooltip"><span class="tip-item"><span class="tip-dot" style="background:#EF4444"></span>Critical</span><span class="tip-item"><span class="tip-dot" style="background:#F97316"></span>High</span><span class="tip-item"><span class="tip-dot" style="background:#EAB308"></span>Medium</span><span class="tip-item"><span class="tip-dot" style="background:#9CA3AF"></span>Low</span></span></th>
+          <th onclick="sortBy('status')">Status <span class="sort-arrow">&#9650;</span><span class="th-tooltip"><span class="tip-item"><span class="tip-dot" style="background:#16A34A"></span>On Track</span><span class="tip-item"><span class="tip-dot" style="background:#2563EB"></span>In Progress</span><span class="tip-item"><span class="tip-dot" style="background:#EAB308"></span>At Risk</span><span class="tip-item"><span class="tip-dot" style="background:#EF4444"></span>Blocked</span><span class="tip-item"><span class="tip-dot" style="background:#9CA3AF"></span>Not Started</span><span class="tip-item"><span class="tip-dot" style="background:#047857"></span>Complete</span></span></th>
+          <th>Progress<span class="th-tooltip">0% – 100% completion</span></th>
+          <th onclick="sortBy('deadline')">Deadline <span class="sort-arrow">&#9650;</span></th>
+          <th onclick="sortBy('owner')">Owner <span class="sort-arrow">&#9650;</span></th>
+          <th>Next Steps</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tracker-body-external"></tbody>
+    </table>
+  </div>
+
+  <!-- Internal -->
+  <div class="section-header" id="section-internal">
+    <span class="section-title">
+      <span class="section-tag internal">Internal</span>
+      Internal Workstreams
+      <span class="section-count" id="count-internal"></span>
+    </span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('workstream')">Workstream <span class="sort-arrow">&#9650;</span><span class="th-tooltip">Partner or project name</span></th>
+          <th onclick="sortBy('type')">Type <span class="sort-arrow">&#9650;</span><span class="th-tooltip"><span class="tip-item"><span class="tip-dot" style="background:#2563EB"></span>Content Ingestion</span><span class="tip-item"><span class="tip-dot" style="background:#6D28D9"></span>Font Ingestion</span><span class="tip-item"><span class="tip-dot" style="background:#B45309"></span>Contract Renewal</span><span class="tip-item"><span class="tip-dot" style="background:#047857"></span>Partner Onboarding</span><span class="tip-item"><span class="tip-dot" style="background:#DC2626"></span>Internal Blocker</span></span></th>
+          <th onclick="sortBy('priority')">Priority <span class="sort-arrow">&#9650;</span><span class="th-tooltip"><span class="tip-item"><span class="tip-dot" style="background:#EF4444"></span>Critical</span><span class="tip-item"><span class="tip-dot" style="background:#F97316"></span>High</span><span class="tip-item"><span class="tip-dot" style="background:#EAB308"></span>Medium</span><span class="tip-item"><span class="tip-dot" style="background:#9CA3AF"></span>Low</span></span></th>
+          <th onclick="sortBy('status')">Status <span class="sort-arrow">&#9650;</span><span class="th-tooltip"><span class="tip-item"><span class="tip-dot" style="background:#16A34A"></span>On Track</span><span class="tip-item"><span class="tip-dot" style="background:#2563EB"></span>In Progress</span><span class="tip-item"><span class="tip-dot" style="background:#EAB308"></span>At Risk</span><span class="tip-item"><span class="tip-dot" style="background:#EF4444"></span>Blocked</span><span class="tip-item"><span class="tip-dot" style="background:#9CA3AF"></span>Not Started</span><span class="tip-item"><span class="tip-dot" style="background:#047857"></span>Complete</span></span></th>
+          <th>Progress<span class="th-tooltip">0% – 100% completion</span></th>
+          <th onclick="sortBy('deadline')">Deadline <span class="sort-arrow">&#9650;</span></th>
+          <th onclick="sortBy('owner')">Owner <span class="sort-arrow">&#9650;</span></th>
+          <th>Next Steps</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tracker-body-internal"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== KANBAN VIEW ===== -->
+<div id="view-kanban"></div>
+
+<!-- ===== GANTT TIMELINE VIEW ===== -->
+<div id="view-gantt"></div>
+
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2 id="modal-title">Add Workstream</h2>
+    <div class="form-group">
+      <label>Workstream Name</label>
+      <input type="text" id="f-workstream" placeholder="e.g. Stock Partner A — Photo Ingestion">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="f-type">
+          <option>Content Ingestion</option>
+          <option>Font Ingestion</option>
+          <option>Contract Renewal</option>
+          <option>Partner Onboarding</option>
+          <option>Internal Blocker</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Scope</label>
+        <select id="f-scope">
+          <option>External</option>
+          <option>Internal</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status">
+          <option>On Track</option>
+          <option>In Progress</option>
+          <option>At Risk</option>
+          <option>Blocked</option>
+          <option>Not Started</option>
+          <option>Complete</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="f-priority">
+          <option>Critical</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Deadline</label>
+        <input type="date" id="f-deadline">
+      </div>
+      <div class="form-group">
+        <label>Progress %</label>
+        <input type="number" id="f-progress" min="0" max="100" value="0" placeholder="0-100">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Owner</label>
+      <input type="text" id="f-owner" placeholder="e.g. Vanessa P.">
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:3;">
+        <label>Next Steps</label>
+        <input type="text" id="f-nextSteps" placeholder="e.g. Send updated terms for review">
+      </div>
+      <div class="form-group" style="flex:1;">
+        <label>Side</label>
+        <select id="f-nextStepsSide">
+          <option>Internal</option>
+          <option>External</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>External Notes <span class="form-label-hint safe">— visible to partners</span></label>
+      <textarea id="f-notesExternal" rows="2" placeholder="e.g. Asset delivery confirmed, QA in progress..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Internal Notes <span class="form-label-hint private">— internal only, never shared</span></label>
+      <textarea id="f-notesInternal" rows="2" placeholder="e.g. Partner slow to respond, may need escalation..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Dependencies <span class="form-label-hint" style="color:var(--text-muted);">— select workstreams this depends on</span></label>
+      <select id="f-dependencies" multiple style="min-height:68px;"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-save" onclick="saveWorkstream()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Email Update Modal -->
+<div class="modal-overlay" id="email-overlay" onclick="if(event.target===this)closeEmail()">
+  <div class="modal" style="width:560px;">
+    <h2 id="email-title">Partner Update</h2>
+    <div class="email-subject" id="email-subject-line"></div>
+    <div class="email-preview" id="email-body"></div>
+    <div class="email-actions">
+      <button class="btn btn-outline" onclick="closeEmail()">Close</button>
+      <button class="btn btn-success" onclick="copyEmail()">Copy to Clipboard</button>
+      <button class="btn btn-primary" onclick="openMailto()">Open in Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- Internal Report Modal -->
+<div class="modal-overlay" id="report-overlay" onclick="if(event.target===this)closeReport()">
+  <div class="modal" style="width:620px;">
+    <h2>Internal Report</h2>
+    <div class="report-preview" id="report-body"></div>
+    <div class="email-actions">
+      <button class="btn btn-outline" onclick="closeReport()">Close</button>
+      <button class="btn btn-outline" onclick="downloadReportPDF()" style="display:inline-flex;align-items:center;gap:5px;">Download PDF</button>
+      <button class="btn btn-success" onclick="copyReport()">Copy to Clipboard</button>
+      <button class="btn btn-primary" onclick="emailReport()">Open in Email</button>
+    </div>
+  </div>
+</div>
+
+<div class="copied-toast" id="copied-toast">Copied to clipboard</div>
+
+<script>
+// ---- Greeting ----
+(function setGreeting() {
+  const h = new Date().getHours();
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const day = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('greeting').innerHTML = `<span style="font-weight:600;color:var(--text);">${greeting}, Vanessa</span> &middot; ${day}`;
+})();
+
+const COLORS = ['#7B2FBE','#2563EB','#047857','#EA580C','#DC2626','#B45309','#6D28D9','#0891B2'];
+
+const KANBAN_COLS = [
+  { key: 'Not Started', label: 'Not Started', dot: '#9CA3AF' },
+  { key: 'In Progress', label: 'In Progress', dot: '#2563EB' },
+  { key: 'On Track',    label: 'On Track',    dot: '#16A34A' },
+  { key: 'At Risk',     label: 'At Risk',     dot: '#EAB308' },
+  { key: 'Blocked',     label: 'Blocked',     dot: '#EF4444' },
+  { key: 'Complete',    label: 'Complete',     dot: '#047857' },
+];
+
+let workstreams = [
+  { id: 1, workstream: 'Stock Partner A — Photo Ingestion', type: 'Content Ingestion', status: 'In Progress', priority: 'Critical', deadline: '2026-04-10', owner: 'Vanessa P.', scope: 'External', nextSteps: 'Complete QA review and confirm asset metadata', nextStepsSide: 'Internal', progress: 60, notesExternal: 'Batch 1 (5,000 photos) received and in QA. Metadata formatting confirmed.', notesInternal: 'Partner missed first delivery date by 3 days. Keep buffer on future milestones.', dependencies: [] },
+  { id: 2, workstream: 'Stock Partner B — Illustration Ingestion', type: 'Content Ingestion', status: 'Internal Blocked', priority: 'Critical', deadline: '2026-04-24', owner: 'Vanessa P.', scope: 'External', nextSteps: 'Await asset delivery', nextStepsSide: 'External', progress: 25, notesExternal: 'Technical specs shared. Awaiting first batch of video assets.', notesInternal: 'Low urgency — partner has been reliable. No concerns at this stage.', dependencies: [7] },
+  { id: 3, workstream: 'Font Partner — Font Library Ingestion', type: 'Font Ingestion', status: 'At Risk', priority: 'High', deadline: '2026-04-14', owner: 'Vanessa P.', scope: 'External', nextSteps: 'Chase licensing sign-off and begin test upload', nextStepsSide: 'Internal', progress: 40, notesExternal: 'Font files received. Licensing documentation still pending for final sign-off.', notesInternal: 'Legal has been slow to review the license terms. This is blocking the entire ingestion. Escalated twice already.', dependencies: [7] },
+  { id: 4, workstream: 'Partner C — License Agreement Renewal', type: 'Contract Renewal', status: 'In Progress', priority: 'High', deadline: '2026-04-18', owner: 'Partnerships Lead', scope: 'External', nextSteps: 'Send updated terms to partner for review', nextStepsSide: 'Internal', progress: 50, notesExternal: 'Renewal terms drafted. Sending updated agreement for your review this week.', notesInternal: 'Partner hinted they want better revenue share. Need to align with finance before responding.', dependencies: [] },
+  { id: 5, workstream: 'Partner D — Distribution Contract Renewal', type: 'Contract Renewal', status: 'Not Started', priority: 'High', deadline: '2026-04-25', owner: 'Partnerships Lead', scope: 'External', nextSteps: 'Schedule kick-off with partner and legal', nextStepsSide: 'Internal', progress: 0, notesExternal: 'Renewal process will begin shortly. We will be in touch to schedule a kick-off.', notesInternal: 'Current contract has an auto-renewal clause — confirm with legal if we need to act before the 25th.', dependencies: [7] },
+  { id: 6, workstream: 'Brand Partner E — Template Publishing Setup', type: 'Partner Onboarding', status: 'Not Started', priority: 'Medium', deadline: '2026-04-22', owner: 'Vanessa P.', scope: 'External', nextSteps: 'Send onboarding guide and schedule walkthrough', nextStepsSide: 'Internal', progress: 0, notesExternal: 'We are preparing your onboarding pack and will schedule a walkthrough soon.', notesInternal: 'Partner is new to Canva tools — expect extra hand-holding during onboarding.', dependencies: [8] },
+  { id: 8, workstream: 'Stock Partner C — Photo Ingestion', type: 'Content Ingestion', status: 'Internal Blocked', priority: 'Critical', deadline: '2026-04-11', owner: 'Vanessa P.', scope: 'External', nextSteps: 'Follow up with eng lead on API access timeline', nextStepsSide: 'Internal', progress: 15, notesExternal: '', notesInternal: 'Eng team deprioritised our API access request for a P0 incident. Revisit next sprint planning on Monday.', dependencies: [] },
+];
+
+let nextId = 9;
+let sortField = 'priority';
+let sortAsc = true;
+let editingId = null;
+let currentView = 'table';
+
+// ---- Helpers ----
+function getTypeClass(t) {
+  if (t.includes('Ingestion')) return 'ingestion';
+  if (t.includes('Contract')) return 'contract';
+  if (t.includes('Onboarding')) return 'onboarding';
+  if (t.includes('Blocker')) return 'blocker';
+  return '';
+}
+function getStatusClass(s) { return s.toLowerCase().replace(/\s+/g, '-'); }
+function getPriorityClass(p) { return p.toLowerCase(); }
+
+function progressColor(p) {
+  if (p >= 80) return 'green';
+  if (p >= 50) return 'blue';
+  if (p >= 25) return 'yellow';
+  return 'gray';
+}
+
+function countdownInfo(deadline) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(deadline + 'T00:00:00');
+  const diff = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+  if (diff < 0) return { text: Math.abs(diff) + 'd overdue', cls: 'overdue' };
+  if (diff === 0) return { text: 'Due today', cls: 'urgent' };
+  if (diff <= 3) return { text: diff + 'd left', cls: 'urgent' };
+  if (diff <= 7) return { text: diff + 'd left', cls: 'soon' };
+  return { text: diff + 'd left', cls: 'ok' };
+}
+
+function formatDate(ds) {
+  const d = new Date(ds + 'T00:00:00');
+  return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+}
+function getInitials(n) { return n.split(/[\s.]+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2); }
+function getAvatarColor(n) { let h = 0; for (let i = 0; i < n.length; i++) h = n.charCodeAt(i) + ((h << 5) - h); return COLORS[Math.abs(h) % COLORS.length]; }
+
+function updateStats(filtered) {
+  document.getElementById('stat-total').textContent = filtered.length;
+  document.getElementById('stat-ontrack').textContent = filtered.filter(w => w.status === 'On Track' || w.status === 'Complete').length;
+  document.getElementById('stat-atrisk').textContent = filtered.filter(w => w.status === 'At Risk').length;
+  document.getElementById('stat-blocked').textContent = filtered.filter(w => w.status === 'Blocked').length;
+}
+
+function getFiltered() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const fType = document.getElementById('filter-type').value;
+  const fStatus = document.getElementById('filter-status').value;
+  const fPriority = document.getElementById('filter-priority').value;
+  return workstreams.filter(w => {
+    if (search && !w.workstream.toLowerCase().includes(search) && !w.owner.toLowerCase().includes(search)) return false;
+    if (fType && w.type !== fType) return false;
+    if (fStatus && w.status !== fStatus) return false;
+    if (fPriority && w.priority !== fPriority) return false;
+    return true;
+  });
+}
+
+// ---- Views ----
+function setView(v) {
+  currentView = v;
+  document.getElementById('view-table').classList.toggle('active', v === 'table');
+  document.getElementById('view-kanban').classList.toggle('active', v === 'kanban');
+  document.getElementById('view-gantt').classList.toggle('active', v === 'gantt');
+  document.getElementById('btn-table').classList.toggle('active', v === 'table');
+  document.getElementById('btn-kanban').classList.toggle('active', v === 'kanban');
+  document.getElementById('btn-gantt').classList.toggle('active', v === 'gantt');
+  render();
+}
+
+function render() {
+  let data = getFiltered();
+  const priorityOrder = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+  const statusOrder = { Blocked: 0, 'At Risk': 1, 'In Progress': 2, 'Not Started': 3, 'On Track': 4, Complete: 5 };
+
+  data.sort((a, b) => {
+    let va, vb;
+    if (sortField === 'priority') { va = priorityOrder[a.priority] ?? 9; vb = priorityOrder[b.priority] ?? 9; }
+    else if (sortField === 'status') { va = statusOrder[a.status] ?? 9; vb = statusOrder[b.status] ?? 9; }
+    else { va = a[sortField] || ''; vb = b[sortField] || ''; }
+    if (va < vb) return sortAsc ? -1 : 1;
+    if (va > vb) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  updateStats(data);
+
+  if (currentView === 'table') renderTable(data);
+  else if (currentView === 'kanban') renderKanban(data);
+  else if (currentView === 'gantt') renderGantt(data);
+
+}
+
+function renderTable(data) {
+  const external = data.filter(w => w.scope === 'External');
+  const internal = data.filter(w => w.scope === 'Internal');
+  document.getElementById('count-external').textContent = '(' + external.length + ')';
+  document.getElementById('count-internal').textContent = '(' + internal.length + ')';
+
+  const rowHTML = w => {
+    const cd = countdownInfo(w.deadline);
+    const pct = w.progress || 0;
+    const hasNotes = w.notesExternal || w.notesInternal;
+    const blockingCount = workstreams.filter(x => (x.dependencies || []).includes(w.id)).length;
+    const blockingTag = blockingCount ? `<div style="margin-top:3px;"><span style="display:inline-block;padding:1px 7px;border-radius:8px;font-size:9px;font-weight:700;background:#FEE2E2;color:#DC2626;">Blocking ${blockingCount} workstream${blockingCount > 1 ? 's' : ''}</span></div>` : '';
+    return `
+    <tr class="priority-${w.priority.toLowerCase()}">
+      <td><strong>${w.workstream}</strong>${blockingTag}</td>
+      <td><span class="badge badge-type ${getTypeClass(w.type)}">${w.type}</span></td>
+      <td><span class="badge badge-priority ${getPriorityClass(w.priority)}">${w.priority}</span></td>
+      <td><span class="badge badge-status ${getStatusClass(w.status)}">${w.status}</span></td>
+      <td>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill ${progressColor(pct)}" style="width:${pct}%"></div></div>
+          <span class="progress-pct">${pct}%</span>
+        </div>
+      </td>
+      <td>
+        <span class="countdown ${cd.cls}">${cd.text}</span>
+        <span class="deadline-date">${formatDate(w.deadline)}</span>
+      </td>
+      <td>
+        <span class="owner-avatar">
+          <span class="avatar-circle" style="background:${getAvatarColor(w.owner)}">${getInitials(w.owner)}</span>
+          ${w.owner}
+        </span>
+      </td>
+      <td style="font-size:13px;color:#6B6B80;max-width:220px;">${w.nextSteps ? `<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:700;letter-spacing:0.3px;margin-right:4px;vertical-align:middle;${w.nextStepsSide==='External'?'background:#DBEAFE;color:#2563EB;':'background:#EDE9FE;color:#6D28D9;'}">${w.nextStepsSide||'Internal'}</span>${w.nextSteps}` : '—'}</td>
+      <td>
+        <div class="row-actions">
+          ${hasNotes ? `<button class="notes-toggle" onclick="toggleNotes(${w.id})" title="Notes" id="nbtn-${w.id}">Notes</button>` : ''}
+          <button onclick="generateUpdate(${w.id})" title="Partner Update" style="color:#2563EB;">&#9993;</button>
+          <button onclick="editWorkstream(${w.id})" title="Edit">&#9998;</button>
+          <button class="delete" onclick="deleteWorkstream(${w.id})" title="Delete">&times;</button>
+        </div>
+      </td>
+    </tr>
+    <tr class="notes-row" id="notes-${w.id}" style="display:none;">
+      <td colspan="9">
+        <div class="notes-container">
+          ${w.notesExternal ? `<div class="note-box external-note"><div class="note-box-label">External — Partner Visible</div><div class="note-box-text">${w.notesExternal}</div></div>` : ''}
+          ${w.notesInternal ? `<div class="note-box internal-note"><div class="note-box-label">Internal — Team Only</div><div class="note-box-text">${w.notesInternal}</div></div>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  };
+
+  document.getElementById('tracker-body-external').innerHTML = external.length
+    ? external.map(rowHTML).join('')
+    : '<tr><td colspan="9" style="text-align:center;padding:24px;color:#6B6B80;">No external workstreams match filters</td></tr>';
+  document.getElementById('tracker-body-internal').innerHTML = internal.length
+    ? internal.map(rowHTML).join('')
+    : '<tr><td colspan="9" style="text-align:center;padding:24px;color:#6B6B80;">No internal workstreams match filters</td></tr>';
+}
+
+function renderKanban(data) {
+  const container = document.getElementById('view-kanban');
+  container.innerHTML = KANBAN_COLS.map(col => {
+    const items = data.filter(w => w.status === col.key);
+    return `
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="col-dot" style="background:${col.dot}"></span>
+        ${col.label}
+        <span class="col-count">${items.length}</span>
+      </div>
+      <div class="kanban-cards">
+        ${items.length ? items.map(w => {
+          const cd = countdownInfo(w.deadline);
+          const pct = w.progress || 0;
+          return `
+          <div class="kanban-card">
+            <div class="kanban-card-title">${w.workstream}</div>
+            <div class="kanban-card-meta">
+              <span class="badge badge-type ${getTypeClass(w.type)}" style="font-size:10px;padding:2px 7px;">${w.type}</span>
+              <span class="badge badge-priority ${getPriorityClass(w.priority)}" style="font-size:10px;padding:2px 7px;">${w.priority}</span>
+            </div>
+            <div class="kanban-card-meta">
+              <span class="countdown ${cd.cls}" style="font-size:11px;">${cd.text}</span>
+              <span style="font-size:11px;color:#6B6B80;">${formatDate(w.deadline)}</span>
+            </div>
+            <div class="kanban-progress">
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill ${progressColor(pct)}" style="width:${pct}%"></div></div>
+                <span class="progress-pct">${pct}%</span>
+              </div>
+            </div>
+            <div class="kanban-card-footer">
+              <span class="owner-avatar">
+                <span class="avatar-circle" style="background:${getAvatarColor(w.owner)}">${getInitials(w.owner)}</span>
+                ${w.owner}
+              </span>
+              <div class="row-actions">
+                <button onclick="generateUpdate(${w.id})" title="Partner Update" style="font-size:11px;padding:2px 6px;color:#2563EB;">&#9993;</button>
+                <button onclick="editWorkstream(${w.id})" title="Edit" style="font-size:11px;padding:2px 6px;">&#9998;</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('') : '<div style="padding:16px;text-align:center;color:#9CA3AF;font-size:12px;">No items</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- Gantt Timeline ----
+function renderGantt(data) {
+  const container = document.getElementById('view-gantt');
+  // Define 4-week span starting from Monday of current week
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayOfWeek = today.getDay();
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1)); // Monday
+
+  const weeks = [];
+  for (let i = 0; i < 4; i++) {
+    const start = new Date(weekStart);
+    start.setDate(weekStart.getDate() + i * 7);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    weeks.push({ start, end, label: 'Week ' + (i + 1), dates: formatDate(start.toISOString().slice(0,10)) + ' – ' + formatDate(end.toISOString().slice(0,10)) });
+  }
+
+  const totalStart = weeks[0].start.getTime();
+  const totalEnd = new Date(weeks[3].end);
+  totalEnd.setDate(totalEnd.getDate() + 1);
+  const totalSpan = totalEnd.getTime() - totalStart;
+
+  // Today line position
+  const todayPct = Math.max(0, Math.min(100, ((today.getTime() - totalStart) / totalSpan) * 100));
+
+  // Header
+  let html = `<div class="gantt-wrap"><div class="gantt-container" style="position:relative;">
+    <div class="gantt-header">
+      <div class="gantt-label-col">Workstream</div>
+      <div class="gantt-timeline-header" style="position:relative;">
+        ${weeks.map(w => `<div class="gantt-week-header">${w.label}<span class="week-dates">${w.dates}</span></div>`).join('')}
+        <div class="gantt-today-line" style="left:${todayPct}%;top:0;bottom:0;"><span class="gantt-today-label">Today</span></div>
+      </div>
+    </div>`;
+
+  // Rows
+  data.forEach(w => {
+    const deadline = new Date(w.deadline + 'T00:00:00').getTime();
+    const pct = w.progress || 0;
+    // Estimate start: based on progress and deadline (work backwards)
+    const daysTotal = 14; // assume ~2 weeks per workstream
+    const startTime = Math.max(totalStart, deadline - daysTotal * 24 * 60 * 60 * 1000);
+    const endTime = deadline;
+
+    const barLeft = Math.max(0, Math.min(100, ((startTime - totalStart) / totalSpan) * 100));
+    const barRight = Math.max(0, Math.min(100, ((endTime - totalStart) / totalSpan) * 100));
+    const barWidth = Math.max(2, barRight - barLeft);
+
+    const statusCls = 'status-' + w.status.toLowerCase().replace(/\s+/g, '-');
+    const shortName = w.workstream.length > 28 ? w.workstream.slice(0, 26) + '…' : w.workstream;
+
+    html += `
+    <div class="gantt-row">
+      <div class="gantt-row-label">
+        <span class="gantt-name">${w.workstream}</span>
+        <div class="gantt-meta">
+          <span class="badge badge-status ${getStatusClass(w.status)}" style="font-size:10px;padding:1px 7px;">${w.status}</span>
+          <span class="badge badge-priority ${getPriorityClass(w.priority)}" style="font-size:10px;padding:1px 7px;">${w.priority}</span>
+        </div>
+      </div>
+      <div class="gantt-timeline-cells" style="position:relative;">
+        ${weeks.map(() => '<div class="gantt-week-cell"></div>').join('')}
+        <div class="gantt-bar ${statusCls}" style="left:${barLeft}%;width:${barWidth}%;" title="${w.workstream} — ${pct}%">${barWidth > 8 ? pct + '%' : ''}</div>
+        <div class="gantt-today-line" style="left:${todayPct}%;"></div>
+      </div>
+    </div>`;
+  });
+
+  html += '</div></div>';
+  container.innerHTML = html;
+}
+
+// ---- Notes toggle ----
+function toggleNotes(id) {
+  const row = document.getElementById('notes-' + id);
+  if (!row) return;
+  const isOpen = row.style.display !== 'none';
+  row.style.display = isOpen ? 'none' : 'table-row';
+}
+
+// ---- Sort / Modal / CRUD ----
+function sortBy(field) {
+  if (sortField === field) sortAsc = !sortAsc;
+  else { sortField = field; sortAsc = true; }
+  render();
+}
+
+function populateDepSelect(excludeId, selectedIds) {
+  const sel = document.getElementById('f-dependencies');
+  sel.innerHTML = workstreams
+    .filter(w => w.id !== excludeId)
+    .map(w => `<option value="${w.id}" ${(selectedIds || []).includes(w.id) ? 'selected' : ''}>${w.workstream}</option>`)
+    .join('');
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Add Workstream';
+  document.getElementById('modal-save').textContent = 'Add';
+  document.getElementById('f-workstream').value = '';
+  document.getElementById('f-type').value = 'Content Ingestion';
+  document.getElementById('f-status').value = 'Not Started';
+  document.getElementById('f-priority').value = 'Medium';
+  document.getElementById('f-deadline').value = '';
+  document.getElementById('f-scope').value = 'External';
+  document.getElementById('f-owner').value = '';
+  document.getElementById('f-nextSteps').value = '';
+  document.getElementById('f-nextStepsSide').value = 'Internal';
+  document.getElementById('f-progress').value = 0;
+  document.getElementById('f-notesExternal').value = '';
+  document.getElementById('f-notesInternal').value = '';
+  populateDepSelect(null, []);
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+function editWorkstream(id) {
+  const w = workstreams.find(x => x.id === id);
+  if (!w) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit Workstream';
+  document.getElementById('modal-save').textContent = 'Save';
+  document.getElementById('f-workstream').value = w.workstream;
+  document.getElementById('f-type').value = w.type;
+  document.getElementById('f-status').value = w.status;
+  document.getElementById('f-priority').value = w.priority;
+  document.getElementById('f-deadline').value = w.deadline;
+  document.getElementById('f-scope').value = w.scope || 'External';
+  document.getElementById('f-owner').value = w.owner;
+  document.getElementById('f-nextSteps').value = w.nextSteps || '';
+  document.getElementById('f-nextStepsSide').value = w.nextStepsSide || 'Internal';
+  document.getElementById('f-progress').value = w.progress || 0;
+  document.getElementById('f-notesExternal').value = w.notesExternal || '';
+  document.getElementById('f-notesInternal').value = w.notesInternal || '';
+  populateDepSelect(id, w.dependencies || []);
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function saveWorkstream() {
+  const data = {
+    workstream: document.getElementById('f-workstream').value.trim(),
+    type: document.getElementById('f-type').value,
+    status: document.getElementById('f-status').value,
+    priority: document.getElementById('f-priority').value,
+    deadline: document.getElementById('f-deadline').value,
+    scope: document.getElementById('f-scope').value,
+    owner: document.getElementById('f-owner').value.trim(),
+    nextSteps: document.getElementById('f-nextSteps').value.trim(),
+    nextStepsSide: document.getElementById('f-nextStepsSide').value,
+    progress: Math.min(100, Math.max(0, parseInt(document.getElementById('f-progress').value) || 0)),
+    notesExternal: document.getElementById('f-notesExternal').value.trim(),
+    notesInternal: document.getElementById('f-notesInternal').value.trim(),
+    dependencies: Array.from(document.getElementById('f-dependencies').selectedOptions).map(o => parseInt(o.value)),
+  };
+  if (!data.workstream || !data.deadline || !data.owner) {
+    alert('Please fill in all fields.');
+    return;
+  }
+  if (editingId) {
+    const w = workstreams.find(x => x.id === editingId);
+    Object.assign(w, data);
+  } else {
+    workstreams.push({ id: nextId++, ...data });
+  }
+  closeModal();
+  persist();
+  render();
+}
+
+function deleteWorkstream(id) {
+  if (!confirm('Delete this workstream?')) return;
+  workstreams = workstreams.filter(w => w.id !== id);
+  persist();
+  render();
+}
+
+function persist() {
+  localStorage.setItem('cp-tracker', JSON.stringify(workstreams));
+  localStorage.setItem('cp-tracker-nextid', nextId);
+}
+
+function load() {
+  const ver = localStorage.getItem('cp-tracker-version');
+  if (ver === '8') {
+    const saved = localStorage.getItem('cp-tracker');
+    if (saved) {
+      workstreams = JSON.parse(saved);
+      nextId = parseInt(localStorage.getItem('cp-tracker-nextid') || nextId);
+    }
+  } else {
+    localStorage.removeItem('cp-tracker');
+    localStorage.setItem('cp-tracker-version', '8');
+  }
+}
+
+// ---- Partner Update Email ----
+let currentEmailData = { subject: '', body: '' };
+
+function generateUpdate(id) {
+  const w = workstreams.find(x => x.id === id);
+  if (!w) return;
+
+  const cd = countdownInfo(w.deadline);
+  const pct = w.progress || 0;
+  const dateFormatted = new Date(w.deadline + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const statusLine = w.status === 'On Track' || w.status === 'Complete'
+    ? `This workstream is currently ${w.status.toLowerCase()} and progressing as expected.`
+    : w.status === 'In Progress'
+    ? 'This workstream is actively in progress and we are working through the current phase.'
+    : w.status === 'At Risk'
+    ? 'This workstream is currently at risk and we are actively working to get it back on track.'
+    : w.status === 'Blocked'
+    ? 'This workstream is currently blocked pending resolution of an internal dependency. We are escalating to resolve this as quickly as possible.'
+    : 'This workstream has not yet started but is scheduled to begin shortly.';
+
+  const statusDotColor = {
+    'On Track': '#16A34A', 'In Progress': '#2563EB', 'At Risk': '#EAB308',
+    'Blocked': '#EF4444', 'Not Started': '#9CA3AF', 'Complete': '#047857'
+  }[w.status] || '#9CA3AF';
+
+  const progressBarColor = pct >= 80 ? '#16A34A' : pct >= 50 ? '#4F46E5' : pct >= 25 ? '#EAB308' : '#9CA3AF';
+
+  const subject = `Weekly Update: ${w.workstream}`;
+
+  const bodyHTML = `
+    <p>Hi there,</p>
+    <p>This is your weekly update on <strong>${w.workstream}</strong>.</p>
+    <table class="email-table">
+      <tr>
+        <td>Status</td>
+        <td><span class="email-status-dot" style="background:${statusDotColor}"></span>${w.status}</td>
+      </tr>
+      <tr>
+        <td>Progress</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;height:8px;background:#E5E7EB;border-radius:4px;overflow:hidden;max-width:180px;">
+              <div style="width:${pct}%;height:100%;background:${progressBarColor};border-radius:4px;"></div>
+            </div>
+            <strong>${pct}%</strong>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td>Deadline</td>
+        <td>${dateFormatted} <span style="color:${statusDotColor};font-weight:600;margin-left:6px;">(${cd.text})</span></td>
+      </tr>
+      <tr>
+        <td>Type</td>
+        <td>${w.type}</td>
+      </tr>
+      <tr>
+        <td>Owner</td>
+        <td>${w.owner}</td>
+      </tr>
+      <tr>
+        <td>Next Steps</td>
+        <td>${w.nextSteps || 'We will confirm next steps and follow up shortly.'}</td>
+      </tr>
+      ${w.notesExternal ? `<tr>
+        <td>Notes</td>
+        <td>${w.notesExternal}</td>
+      </tr>` : ''}
+    </table>
+    <p>${statusLine}</p>
+    <p>As always, please don't hesitate to reach out if you have any questions or need further detail. We'll keep you posted as things progress.</p>
+    <p>Best regards,<br><strong>Vanessa Pesch</strong><br>Content Partnerships Team<br><img src="Canva-logo.jpeg" alt="Canva" style="height:22px;border-radius:3px;margin-top:6px;"><br><span style="color:#6B6B80;font-size:12px;">${today}</span></p>`;
+
+  const bodyPlain = `Hi there,
+
+This is your weekly update on ${w.workstream}.
+
+Status: ${w.status}
+Progress: ${pct}% complete
+Deadline: ${dateFormatted} (${cd.text})
+Type: ${w.type}
+Owner: ${w.owner}
+Next Steps: ${w.nextSteps || 'We will confirm next steps and follow up shortly.'}${w.notesExternal ? '\nNotes: ' + w.notesExternal : ''}
+
+${statusLine}
+
+As always, please don't hesitate to reach out if you have any questions or need further detail. We'll keep you posted as things progress.
+
+Best regards,
+Vanessa Pesch
+Content Partnerships Team — Canva
+${today}`;
+
+  currentEmailData = { subject, bodyPlain };
+
+  document.getElementById('email-title').textContent = 'Partner Update — ' + w.workstream.split('—')[0].trim();
+  document.getElementById('email-subject-line').innerHTML = '<strong>Subject:</strong> ' + subject;
+  document.getElementById('email-body').innerHTML = bodyHTML;
+  document.getElementById('email-overlay').classList.add('active');
+}
+
+function closeEmail() {
+  document.getElementById('email-overlay').classList.remove('active');
+}
+
+function copyEmail() {
+  const text = 'Subject: ' + currentEmailData.subject + '\n\n' + currentEmailData.bodyPlain;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('copied-toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+function openMailto() {
+  const subject = encodeURIComponent(currentEmailData.subject);
+  const body = encodeURIComponent(currentEmailData.bodyPlain);
+  window.open('mailto:?subject=' + subject + '&body=' + body, '_self');
+}
+
+// ---- To-Do List ----
+let todos = [
+  { id: 1, text: 'Follow up with Legal on licensing approval — 3rd escalation', done: false, priority: 'High', due: '2026-04-03', wsId: 7 },
+  { id: 2, text: 'Send updated contract terms to Partner C', done: false, priority: 'High', due: '2026-04-04', wsId: 4 },
+  { id: 3, text: 'Chase Font Partner for remaining license docs', done: false, priority: 'High', due: '2026-04-04', wsId: 3 },
+  { id: 4, text: 'Confirm eng sprint planning includes API access request (Monday)', done: false, priority: 'Medium', due: '2026-04-07', wsId: 8 },
+  { id: 5, text: 'Prepare onboarding guide for Brand Partner E', done: false, priority: 'Medium', due: '2026-04-11', wsId: 6 },
+  { id: 6, text: 'Complete QA review for Stock Partner A — Batch 1', done: true, priority: 'High', due: '2026-04-02', wsId: 1 },
+  { id: 7, text: 'Share technical specs with Stock Partner B', done: true, priority: 'Medium', due: '2026-04-01', wsId: 2 },
+];
+let todoNextId = 8;
+
+function loadTodos() {
+  const ver = localStorage.getItem('cp-todos-version');
+  if (ver === '2') {
+    const saved = localStorage.getItem('cp-todos');
+    if (saved) {
+      todos = JSON.parse(saved);
+      todoNextId = parseInt(localStorage.getItem('cp-todos-nextid') || todoNextId);
+    }
+  } else {
+    // Clear old format and use defaults
+    localStorage.removeItem('cp-todos');
+    localStorage.setItem('cp-todos-version', '2');
+  }
+}
+
+function saveTodos() {
+  localStorage.setItem('cp-todos', JSON.stringify(todos));
+  localStorage.setItem('cp-todos-nextid', todoNextId);
+  localStorage.setItem('cp-todos-version', '2');
+}
+
+function populateWsSelect() {
+  const sel = document.getElementById('todo-workstream-select');
+  const opts = ['<option value="">No workstream</option>'];
+  workstreams.forEach(w => {
+    opts.push(`<option value="${w.id}">${w.workstream}</option>`);
+  });
+  sel.innerHTML = opts.join('');
+}
+
+function toggleTodo() {
+  const body = document.getElementById('todo-body');
+  const chevron = document.getElementById('todo-chevron');
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+function todoDueInfo(due) {
+  if (!due) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(due + 'T00:00:00');
+  const diff = Math.ceil((d - today) / (1000*60*60*24));
+  if (diff < 0) return { text: Math.abs(diff) + 'd overdue', cls: 'due-overdue', isOverdue: true };
+  if (diff === 0) return { text: 'Due today', cls: 'due-urgent', isOverdue: false };
+  if (diff <= 3) return { text: diff + 'd left', cls: 'due-urgent', isOverdue: false };
+  if (diff <= 7) return { text: diff + 'd left', cls: 'due-soon', isOverdue: false };
+  return { text: diff + 'd left', cls: 'due-ok', isOverdue: false };
+}
+
+function getWsName(wsId) {
+  if (!wsId) return null;
+  const w = workstreams.find(x => x.id === wsId);
+  return w ? w.workstream.split('—')[0].trim() : null;
+}
+
+function renderTodos() {
+  const container = document.getElementById('todo-sections');
+  const doneCount = todos.filter(t => t.done).length;
+  const total = todos.length;
+  const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+  document.getElementById('todo-count-text').textContent = doneCount + ' / ' + total;
+  document.getElementById('todo-progress-fill').style.width = pct + '%';
+
+  if (!total) {
+    container.innerHTML = '<div class="todo-empty">No tasks yet — add one above</div>';
+    return;
+  }
+
+  const prioOrder = { High: 0, Medium: 1, Low: 2 };
+  const incomplete = todos.filter(t => !t.done).sort((a, b) => {
+    const pa = prioOrder[a.priority] ?? 2, pb = prioOrder[b.priority] ?? 2;
+    if (pa !== pb) return pa - pb;
+    return (a.due || '9999') < (b.due || '9999') ? -1 : 1;
+  });
+  const completed = todos.filter(t => t.done);
+
+  // Split into This Week (due <= 7 days or no date) vs Later
+  const thisWeek = incomplete.filter(t => {
+    if (!t.due) return true;
+    const diff = Math.ceil((new Date(t.due + 'T00:00:00') - new Date()) / (1000*60*60*24));
+    return diff <= 7;
+  });
+  const later = incomplete.filter(t => {
+    if (!t.due) return false;
+    const diff = Math.ceil((new Date(t.due + 'T00:00:00') - new Date()) / (1000*60*60*24));
+    return diff > 7;
+  });
+
+  const renderItem = t => {
+    const dueInfo = todoDueInfo(t.due);
+    const wsName = getWsName(t.wsId);
+    const isOverdue = dueInfo && dueInfo.isOverdue && !t.done;
+    return `
+    <li class="todo-item ${isOverdue ? 'overdue-item' : ''}" id="todo-item-${t.id}">
+      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodoItem(${t.id})">
+      <div class="todo-content">
+        <span class="todo-main-text ${t.done ? 'done' : ''}">${t.text}</span>
+        <div class="todo-meta">
+          <span class="todo-tag prio-${t.priority.toLowerCase()}">${t.priority}</span>
+          ${dueInfo ? `<span class="todo-tag due-tag ${dueInfo.cls}">${dueInfo.text}</span>` : ''}
+          ${wsName ? `<span class="todo-tag workstream-tag" title="${wsName}">${wsName}</span>` : ''}
+        </div>
+      </div>
+      <button class="todo-delete" onclick="deleteTodo(${t.id})" title="Remove">&times;</button>
+    </li>`;
+  };
+
+  let html = '';
+
+  if (thisWeek.length) {
+    html += `<div class="todo-section-label"><span class="section-dot" style="background:#F97316;"></span>This Week (${thisWeek.length})</div>`;
+    html += `<ul class="todo-list">${thisWeek.map(renderItem).join('')}</ul>`;
+  }
+  if (later.length) {
+    html += `<div class="todo-section-label"><span class="section-dot" style="background:#2563EB;"></span>Later (${later.length})</div>`;
+    html += `<ul class="todo-list">${later.map(renderItem).join('')}</ul>`;
+  }
+  if (completed.length) {
+    html += `<div class="todo-section-label"><span class="section-dot" style="background:#16A34A;"></span>Completed (${completed.length})</div>`;
+    html += `<ul class="todo-list">${completed.map(renderItem).join('')}</ul>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function addTodo() {
+  const input = document.getElementById('todo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const priority = document.getElementById('todo-priority').value;
+  const due = document.getElementById('todo-due').value || '';
+  const wsId = parseInt(document.getElementById('todo-workstream-select').value) || null;
+  todos.push({ id: todoNextId++, text, done: false, priority, due, wsId });
+  input.value = '';
+  document.getElementById('todo-due').value = '';
+  saveTodos();
+  renderTodos();
+}
+
+function toggleTodoItem(id) {
+  const t = todos.find(x => x.id === id);
+  if (!t) return;
+  if (!t.done) {
+    // Completion animation
+    const el = document.getElementById('todo-item-' + id);
+    if (el) {
+      el.classList.add('completing');
+      setTimeout(() => {
+        t.done = true;
+        saveTodos();
+        renderTodos();
+      }, 350);
+      return;
+    }
+  }
+  t.done = !t.done;
+  saveTodos();
+  renderTodos();
+}
+
+function deleteTodo(id) {
+  todos = todos.filter(t => t.id !== id);
+  saveTodos();
+  renderTodos();
+}
+
+function clearCompleted() {
+  const count = todos.filter(t => t.done).length;
+  if (!count) return;
+  if (!confirm('Clear ' + count + ' completed task(s)?')) return;
+  todos = todos.filter(t => !t.done);
+  saveTodos();
+  renderTodos();
+}
+
+function autoGenerateTodos() {
+  const existingTexts = todos.map(t => t.text.toLowerCase());
+  let added = 0;
+  workstreams.forEach(w => {
+    if (!w.nextSteps) return;
+    // Don't add duplicates
+    if (existingTexts.some(t => t.includes(w.nextSteps.toLowerCase().slice(0, 30)))) return;
+    todos.push({
+      id: todoNextId++,
+      text: w.nextSteps,
+      done: false,
+      priority: w.priority === 'Critical' ? 'High' : w.priority === 'High' ? 'High' : 'Medium',
+      due: w.deadline,
+      wsId: w.id,
+    });
+    added++;
+  });
+  if (added) {
+    saveTodos();
+    renderTodos();
+    alert(added + ' task(s) generated from workstream Next Steps.');
+  } else {
+    alert('All Next Steps are already in your to-do list.');
+  }
+}
+
+loadTodos();
+populateWsSelect();
+renderTodos();
+
+// ---- Internal Report ----
+let currentReportPlain = '';
+
+function generateInternalReport() {
+  const all = workstreams;
+  const today = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  const onTrack = all.filter(w => w.status === 'On Track' || w.status === 'Complete');
+  const inProgress = all.filter(w => w.status === 'In Progress');
+  const atRisk = all.filter(w => w.status === 'At Risk');
+  const blocked = all.filter(w => w.status === 'Blocked');
+  const notStarted = all.filter(w => w.status === 'Not Started');
+
+  // Items needing attention: due within 7 days, or at risk, or in progress
+  const soon = all.filter(w => {
+    const diff = Math.ceil((new Date(w.deadline + 'T00:00:00') - new Date()) / (1000*60*60*24));
+    return diff <= 7 && w.status !== 'Complete';
+  });
+
+  const statusDot = s => {
+    const c = {'On Track':'#16A34A','In Progress':'#2563EB','At Risk':'#EAB308','Blocked':'#EF4444','Not Started':'#9CA3AF','Complete':'#047857'}[s]||'#9CA3AF';
+    return `<span class="report-dot" style="background:${c}"></span>`;
+  };
+  const prioTag = p => {
+    if (p === 'Critical') return '<span class="report-tag critical">CRITICAL</span>';
+    if (p === 'High') return '<span class="report-tag high">HIGH</span>';
+    return '';
+  };
+
+  const itemLine = w => {
+    const cd = countdownInfo(w.deadline);
+    const pct = w.progress || 0;
+    const note = w.notesInternal ? `<br><span style="color:#6B6B80;font-size:12px;">Internal note: ${w.notesInternal}</span>` : '';
+    return `<li><strong>${w.workstream}</strong> ${prioTag(w.priority)}<br>
+      ${statusDot(w.status)}${w.status} &middot; ${pct}% &middot; ${cd.text} (${formatDate(w.deadline)})<br>
+      Next: ${w.nextSteps || 'TBC'}${note}</li>`;
+  };
+
+  let html = `<div style="margin-bottom:14px;"><img src="Canva-logo.jpeg" alt="Canva" style="height:28px;border-radius:4px;"></div>
+  <div class="report-meta">
+    <strong>From:</strong> Vanessa P.<br>
+    <strong>Date:</strong> ${today}<br>
+    <strong>Subject:</strong> Weekly Update — Workstream Status &amp; Escalations
+  </div>`;
+
+  // Summary table
+  html += `<h3>Summary</h3>
+  <table class="report-summary-table">
+    <tr><td><span class="report-dot" style="background:#16A34A"></span>On Track</td><td><strong style="color:#16A34A;">${onTrack.length}</strong></td></tr>
+    <tr><td><span class="report-dot" style="background:#2563EB"></span>In Progress</td><td><strong style="color:#2563EB;">${inProgress.length}</strong></td></tr>
+    <tr><td><span class="report-dot" style="background:#EAB308"></span>At Risk</td><td><strong style="color:#EAB308;">${atRisk.length}</strong></td></tr>
+    <tr><td><span class="report-dot" style="background:#EF4444"></span>Blocked</td><td><strong style="color:#EF4444;">${blocked.length}</strong></td></tr>
+    <tr><td><span class="report-dot" style="background:#9CA3AF"></span>Not Started</td><td><strong>${notStarted.length}</strong></td></tr>
+    <tr><td style="font-weight:700;color:var(--text);">Total</td><td><strong style="color:var(--canva-purple);">${all.length}</strong></td></tr>
+  </table>`;
+
+  // On Track
+  if (onTrack.length) {
+    html += `<h3 style="color:#16A34A;">On Track</h3><ul>${onTrack.map(itemLine).join('')}</ul>`;
+  }
+  if (inProgress.length) {
+    html += `<h3 style="color:#2563EB;">In Progress</h3><ul>${inProgress.map(itemLine).join('')}</ul>`;
+  }
+  if (atRisk.length) {
+    html += `<h3 style="color:#EAB308;">At Risk</h3><ul>${atRisk.map(itemLine).join('')}</ul>`;
+  }
+
+  // Needs attention this week
+  if (soon.length) {
+    html += `<h3>Needs Attention This Week</h3><ul>`;
+    soon.forEach(w => {
+      const cd = countdownInfo(w.deadline);
+      html += `<li><strong>${w.workstream}</strong> — ${cd.text} (${formatDate(w.deadline)}). ${w.nextSteps || ''}</li>`;
+    });
+    html += '</ul>';
+  }
+
+  // Escalation
+  if (blocked.length || atRisk.length) {
+    html += `<h3 style="color:#EF4444;">Requires Escalation / Support</h3><ul>`;
+    [...blocked, ...atRisk].forEach(w => {
+      const cd = countdownInfo(w.deadline);
+      const note = w.notesInternal ? ` ${w.notesInternal}` : '';
+      html += `<li><strong>${w.workstream}</strong> ${prioTag(w.priority)}<br>
+        ${statusDot(w.status)}${w.status} &middot; ${cd.text}<br>
+        ${note ? `<span style="color:#DC2626;font-size:12px;">${note}</span><br>` : ''}
+        Action needed: ${w.nextSteps || 'TBC'}</li>`;
+    });
+    html += '</ul>';
+  }
+
+  html += `<p style="margin-top:16px;color:#6B6B80;font-size:12px;">Happy to walk through any of this in our catch-up.<br>— Vanessa</p>`;
+
+  // Plain text version
+  let plain = `From: Vanessa P.\nDate: ${today}\nSubject: Weekly Update — Workstream Status & Escalations\n\n`;
+  plain += `SUMMARY\nOn Track / Complete: ${onTrack.length}\nIn Progress: ${inProgress.length}\nAt Risk: ${atRisk.length}\nBlocked: ${blocked.length}\nNot Started: ${notStarted.length}\nTotal: ${all.length}\n\n`;
+
+  const plainItem = w => {
+    const cd = countdownInfo(w.deadline);
+    const pct = w.progress || 0;
+    let s = `- ${w.workstream} [${w.priority}]\n  ${w.status} | ${pct}% | ${cd.text} (${formatDate(w.deadline)})\n  Next: ${w.nextSteps || 'TBC'}`;
+    if (w.notesInternal) s += `\n  Internal note: ${w.notesInternal}`;
+    return s;
+  };
+
+  if (onTrack.length) plain += `ON TRACK\n${onTrack.map(plainItem).join('\n')}\n\n`;
+  if (inProgress.length) plain += `IN PROGRESS\n${inProgress.map(plainItem).join('\n')}\n\n`;
+  if (atRisk.length) plain += `AT RISK\n${atRisk.map(plainItem).join('\n')}\n\n`;
+  if (soon.length) {
+    plain += `NEEDS ATTENTION THIS WEEK\n`;
+    soon.forEach(w => {
+      const cd = countdownInfo(w.deadline);
+      plain += `- ${w.workstream} — ${cd.text} (${formatDate(w.deadline)}). ${w.nextSteps || ''}\n`;
+    });
+    plain += '\n';
+  }
+  if (blocked.length || atRisk.length) {
+    plain += `REQUIRES ESCALATION / SUPPORT\n`;
+    [...blocked, ...atRisk].forEach(w => {
+      const cd = countdownInfo(w.deadline);
+      plain += `- ${w.workstream} [${w.priority}] — ${w.status} | ${cd.text}`;
+      if (w.notesInternal) plain += `\n  ${w.notesInternal}`;
+      plain += `\n  Action needed: ${w.nextSteps || 'TBC'}\n`;
+    });
+    plain += '\n';
+  }
+  plain += `Happy to walk through any of this in our catch-up.\n— Vanessa`;
+
+  currentReportPlain = plain;
+  document.getElementById('report-body').innerHTML = html;
+  document.getElementById('report-overlay').classList.add('active');
+}
+
+function closeReport() {
+  document.getElementById('report-overlay').classList.remove('active');
+}
+
+function copyReport() {
+  navigator.clipboard.writeText(currentReportPlain).then(() => {
+    const toast = document.getElementById('copied-toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+function emailReport() {
+  const subject = encodeURIComponent('Weekly Update — Workstream Status & Escalations');
+  const body = encodeURIComponent(currentReportPlain);
+  window.open('mailto:?subject=' + subject + '&body=' + body, '_self');
+}
+
+function downloadReportPDF() {
+  const content = document.getElementById('report-body').innerHTML;
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Internal Report</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1E1E2F; padding: 32px; max-width: 720px; margin: 0 auto; font-size: 13px; line-height: 1.7; }
+    h3 { font-size: 14px; font-weight: 700; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #E2DFE8; }
+    h3:first-child { margin-top: 0; }
+    ul { padding-left: 18px; margin: 4px 0 8px; }
+    li { margin-bottom: 6px; }
+    .report-meta { font-size: 12px; color: #6B6B80; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #E2DFE8; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 10px 0; font-size: 12px; border-radius: 8px; overflow: hidden; border: 1px solid #E2DFE8; }
+    td { padding: 5px 10px; border-bottom: 1px solid #E2DFE8; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 600; width: 120px; background: #FAF9FC; color: #6B6B80; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; border-right: 1px solid #E2DFE8; }
+    td:last-child { text-align: center; font-size: 15px; }
+    .report-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .report-tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; margin-left: 4px; vertical-align: middle; }
+    .report-tag.critical { background: #FEE2E2; color: #DC2626; }
+    .report-tag.high { background: #FFEDD5; color: #EA580C; }
+    @media print { body { padding: 16px; } }
+  </style></head><body>${content}</body></html>`);
+  win.document.close();
+  setTimeout(() => { win.print(); }, 400);
+}
+
+// ---- CSV Export ----
+function exportCSV() {
+  const data = getFiltered();
+  const headers = ['Workstream','Type','Scope','Status','Priority','Progress %','Deadline','Owner','Next Steps','External Notes'];
+  const escCSV = v => {
+    const s = String(v || '').replace(/"/g, '""');
+    return s.includes(',') || s.includes('"') || s.includes('\n') ? '"' + s + '"' : s;
+  };
+  const rows = data.map(w => [
+    w.workstream, w.type, w.scope, w.status, w.priority,
+    w.progress || 0, w.deadline, w.owner,
+    w.nextSteps, w.notesExternal
+  ].map(escCSV).join(','));
+
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'workstream-tracker-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---- Notifications ----
+function toggleNotifications() {
+  const dd = document.getElementById('notif-dropdown');
+  dd.classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('notif-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('notif-dropdown').classList.remove('open');
+  }
+});
+
+function buildNotifications() {
+  const list = document.getElementById('notif-list');
+  const badge = document.getElementById('notif-badge');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const notifs = [];
+
+  workstreams.forEach(w => {
+    const deadline = new Date(w.deadline + 'T00:00:00');
+    const diff = Math.ceil((deadline - today) / (1000*60*60*24));
+
+    if (diff < 0 && w.status !== 'Complete') {
+      notifs.push({
+        icon: 'overdue',
+        symbol: '&#9888;',
+        text: `<strong>${w.workstream}</strong> is past its deadline (${formatDate(w.deadline)}) — ${Math.abs(diff)} day${Math.abs(diff)>1?'s':''} overdue`,
+        time: 'Overdue'
+      });
+    } else if (diff === 0 && w.status !== 'Complete') {
+      notifs.push({
+        icon: 'warning',
+        symbol: '&#9200;',
+        text: `<strong>${w.workstream}</strong> is due today`,
+        time: 'Due today'
+      });
+    } else if (diff > 0 && diff <= 3 && w.status !== 'Complete') {
+      notifs.push({
+        icon: 'warning',
+        symbol: '&#9200;',
+        text: `<strong>${w.workstream}</strong> is due in ${diff} day${diff>1?'s':''}`,
+        time: formatDate(w.deadline)
+      });
+    }
+
+    // Blocked dependencies
+    const deps = (w.dependencies || []).map(dId => workstreams.find(x => x.id === dId)).filter(Boolean);
+    const blockedDep = deps.find(d => d.status === 'Blocked');
+    if (blockedDep && w.status !== 'Complete') {
+      notifs.push({
+        icon: 'info',
+        symbol: '&#128279;',
+        text: `<strong>${w.workstream}</strong> is blocked by ${blockedDep.workstream.split('—')[0].trim()}`,
+        time: 'Dependency'
+      });
+    }
+  });
+
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty">All clear — no alerts right now</div>';
+    badge.classList.add('hidden');
+  } else {
+    badge.classList.remove('hidden');
+    badge.textContent = notifs.length;
+    list.innerHTML = notifs.map(n => `
+      <div class="notif-item">
+        <div class="notif-icon ${n.icon}">${n.symbol}</div>
+        <div class="notif-text">${n.text}<div class="notif-time">${n.time}</div></div>
+      </div>
+    `).join('');
+  }
+}
+
+// ---- Notifications ----
+function toggleNotifications() {
+  const dd = document.getElementById('notif-dropdown');
+  dd.classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('notif-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('notif-dropdown').classList.remove('open');
+  }
+});
+
+function buildNotifications() {
+  const list = document.getElementById('notif-list');
+  const badge = document.getElementById('notif-badge');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const notifs = [];
+
+  workstreams.forEach(w => {
+    if (w.progress >= 100 && w.status !== 'Complete') {
+      notifs.push({
+        icon: 'warning',
+        symbol: '&#128161;',
+        text: `<strong>${w.workstream}</strong> is at 100% but status is "${w.status}"`,
+        action: `<button class="btn btn-primary" style="font-size:10px;padding:3px 8px;margin-top:4px;" onclick="applySuggestion(${w.id},'Complete')">Mark Complete</button>`
+      });
+    }
+    const deadline = new Date(w.deadline + 'T00:00:00');
+    if (deadline < today && w.status !== 'Complete' && w.status !== 'Blocked') {
+      notifs.push({
+        icon: 'overdue',
+        symbol: '&#9888;',
+        text: `<strong>${w.workstream}</strong> is past its deadline (${formatDate(w.deadline)})`,
+        action: `<button class="btn btn-primary" style="font-size:10px;padding:3px 8px;margin-top:4px;background:#EF4444;" onclick="applySuggestion(${w.id},'Blocked')">Mark Blocked</button> <button class="btn btn-outline" style="font-size:10px;padding:3px 8px;margin-top:4px;" onclick="applySuggestion(${w.id},'At Risk')">Mark At Risk</button>`
+      });
+    }
+    const deps = (w.dependencies || []).map(dId => workstreams.find(x => x.id === dId)).filter(Boolean);
+    const hasBlockedDep = deps.some(d => d.status === 'Blocked');
+    if (hasBlockedDep && w.status !== 'At Risk' && w.status !== 'Blocked' && w.status !== 'Complete') {
+      notifs.push({
+        icon: 'info',
+        symbol: '&#128279;',
+        text: `<strong>${w.workstream}</strong> depends on a blocked workstream`,
+        action: `<button class="btn btn-primary" style="font-size:10px;padding:3px 8px;margin-top:4px;background:#EAB308;" onclick="applySuggestion(${w.id},'At Risk')">Mark At Risk</button>`
+      });
+    }
+  });
+
+  if (!notifs.length) {
+    list.innerHTML = '<div class="notif-empty">All clear — no alerts right now</div>';
+    badge.classList.add('hidden');
+  } else {
+    badge.classList.remove('hidden');
+    badge.textContent = notifs.length;
+    list.innerHTML = notifs.map(n => `
+      <div class="notif-item">
+        <div class="notif-icon ${n.icon}">${n.symbol}</div>
+        <div class="notif-text">${n.text}<div style="margin-top:4px;">${n.action}</div></div>
+      </div>
+    `).join('');
+  }
+}
+
+function applySuggestion(id, newStatus) {
+  const w = workstreams.find(x => x.id === id);
+  if (!w) return;
+  w.status = newStatus;
+  if (newStatus === 'Complete') w.progress = 100;
+  persist();
+  render();
+  buildNotifications();
+}
+
+load();
+render();
+buildNotifications();
+buildNotifications();
+</script>
+</body>
+</html>
